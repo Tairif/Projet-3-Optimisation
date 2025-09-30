@@ -132,12 +132,13 @@ a:focus {
 	justify-content: center;
 }
 
-.nav-pills .nav-link.active,
+.nav-pills .nav-link.active, 
 .nav-pills .show > .nav-link {
-	color: #fff;
-	background-color: #BEB45A;
-	border-radius: 0;
+  color: #fff;              /* texte en blanc */
+  background-color: #575757; /* ✅ nouveau fond gris foncé */
+  border-radius: 0;
 }
+
 
 .nav-pills .nav-link {
 	color: #000;
@@ -162,6 +163,8 @@ a:focus {
 	object-fit: cover;
 	padding: .5em;
 }
+
+
 
 /* =========================================
    🖼 Modale de navigation (lightbox)

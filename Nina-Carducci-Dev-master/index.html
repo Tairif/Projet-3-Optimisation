@@ -1,25 +1,68 @@
 <!DOCTYPE html>
 <html lang="fr"> <!-- Ajout de lang="fr" pour l'accessibilité et le SEO -->
 <head>
-	<meta charset="UTF-8">
-	 <!--  Titre SEO + accessibilité -->
-  <title>Nina Carducci - Photographe professionnelle</title>
-	 <!--  Meta description pour SEO -->
-  <meta name="description" content="Photographe spécialisée en portraits, mariages, concerts et entreprises. Basée en Île-de-France.">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!--  CSS (Bootstrap + style) -->
-  <link rel="stylesheet" href="./assets/bootstrap/bootstrap.css">
-  <link rel="stylesheet" href="./assets/style.css">
-  <!--  Optimisation Google Fonts : ajout de font-display=swap -->
+  <meta charset="UTF-8">
+  
+  <!-- SEO + accessibilité -->
+  <title>Nina Carducci - Photographe professionnelle à Bordeaux</title>
+  <meta name="description" content="Photographe professionnelle à Bordeaux, spécialisée en portraits, mariages et événements.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Nina Carducci">
+  <meta name="theme-color" content="#ffffff">
+
+  <!-- Open Graph (Facebook, LinkedIn, etc.) -->
+  <meta property="og:title" content="Nina Carducci - Photographe à Bordeaux">
+  <meta property="og:description" content="Photographe professionnelle à Bordeaux, spécialisée en portraits, mariages et événements.">
+  <meta property="og:image" content="https://nina-carducci.github.io/images/portrait-nina.jpg">
+  <meta property="og:url" content="https://nina-carducci.github.io">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Nina Carducci - Photographe à Bordeaux">
+  <meta name="twitter:description" content="Photographe professionnelle à Bordeaux, spécialisée en portraits, mariages et événements.">
+  <meta name="twitter:image" content="https://nina-carducci.github.io/images/portrait-nina.jpg">
+
+  <!-- Schema.org (référencement local en JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "Nina Carducci Photographe",
+    "image": "https://nina-carducci.github.io/images/portrait-nina.jpg",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "68 avenue Alsace-Lorraine",
+      "addressLocality": "Bordeaux",
+      "postalCode": "33200",
+      "addressCountry": "FR"
+    },
+    "telephone": "+33556677889",
+    "openingHours": "Mo-Fr 10:00-19:00",
+    "url": "https://nina-carducci.github.io"
+  }
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" href="./assets/images/favicon.ico" type="image/x-icon">
+
+  <!-- CSS (Bootstrap + style) -->
+  <link rel="stylesheet" href="./assets/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="./assets/style.min.css">
+
+  <!-- Optimisation Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link 
     href="https://fonts.googleapis.com/css2?family=Inter&family=Spectral:wght@400;700&display=swap" 
     rel="stylesheet">
 </head>
+
 <body>
 <div class="top-header">
-  <h3 class="name">Nina Carducci</h3>
+  <h1 class="name">Nina Carducci</h1>
   <div class="nav">   
     <ul>
       <li><a href="#about">À propos</a></li>
@@ -28,7 +71,7 @@
       <li><a href="#contact">Contact</a></li>
       <!--  Ajout d'un alt descriptif à l'image Instagram -->
       <li><a class="social-link" href="https://www.instagram.com/ninacarducci.photo/?hl=fr" target="_blank">
-        <img src="assets/images/instagram.png" alt="Lien vers Instagram de Nina Carducci"></a></li>
+        <img src="assets/images/instagram.webp" alt="Lien vers Instagram de Nina Carducci"></a></li>
     </ul>
   </div>
 </div>
@@ -68,13 +111,13 @@
     <img src="./assets/images/nina.webp" alt="Portrait de Nina Carducci" width="400" height="400" loading="lazy">
   </div>
   <div id="about-me">
-    <h3 class="about-me__title">À propos de moi</h3>
-    <h6 class="about-me__introduction">Devenir photographe était pour moi une évidence. Comme si j’y étais prédestinée...</h6>
+    <h2 class="about-me__title">À propos de moi</h2>
+    <p class="about-me__introduction">Devenir photographe était pour moi une évidence. Comme si j’y étais prédestinée...</p>
     <p>Nous passons notre vie à chercher le bonheur... etc.</p>
   </div>
 </div>
 <div id="gallery">
-  <h3 class="title">Portfolio</h3>
+  <h2 class="title">Portfolio</h2>
   <div class="container py-3">
     <div class="gallery" style="display: none">
       <!--  Toutes les images converties en WebP, avec alt + dimensions + lazy -->
@@ -91,7 +134,7 @@
   </div>
 </div>
 <div id="services">
-	<h3 class="title">Mes services</h3>
+	<h2 class="title">Mes services</h2>
 	<div class="container">
 		<div class="service">
 			<div class="service__description">
@@ -99,7 +142,7 @@
 				<p>Pour capturer vos moments les plus précieux et garder un souvenir impérissable. Je me déplace en Île-de-France pour réaliser vos photos</p>
 			</div>
 			<div class="service__price">
-				<h4>350€/demi journée</h4>
+				<p>350€/demi journée</p>
 				<span>Matériel, déplacement inclus</span>
 			</div>
 
@@ -110,7 +153,7 @@
 				<p>Vous souhaitez retoucher vos photos pour un résultat professionnel ? Bénéficier d’un rendu optimal pour vos publications</p>
 			</div>
 			<div class="service__price">
-				<h4>50€/photo</h4>
+				<p>50€/photo</p>
 				<span>2 AR par photo</span>
 			</div>
 		</div>
@@ -120,7 +163,7 @@
 				<p>Partagez avec vos proches et vos clients les photos des moments partagés ensemble à travers un album photo personnalisé</p>
 			</div>
 			<div class="service__price">
-				<h4>400€ album A4</h4>
+				<p>400€ album A4</p>
 				<span>30 pages recto/verso</span>
 			</div>
 		</div>
@@ -129,7 +172,7 @@
 <div class="quote">
 	<figure>
 		<blockquote>
-			<h1 class="quote__text">De manière inconsciente, je crois, je guette un regard, une expression, des traits ou une nostalgie capable de résumer ou plus exactement de révéler une vie</h1>
+			<p class="quote__text">De manière inconsciente, je crois, je guette un regard, une expression, des traits ou une nostalgie capable de résumer ou plus exactement de révéler une vie</p>
 		</blockquote>
 		<figcaption class="quote__author">- Richard Avedon</figcaption>
 	</figure>
@@ -137,7 +180,7 @@
 <div id="contact">
 	<div class="container">
 		<div class="form-container">
-			<h3>Une question ? Une demande de devis ?</h3>
+			<h2>Une question ? Une demande de devis ?</h2>
 			<p> N’hésitez pas à m’écrire ! Je vous répondrais en moins de 24 heures</p>
 			<form action="" method="post">
 				<label for="nom">Nom</label>
@@ -158,9 +201,29 @@
 </div>
 
 <!-- ✅ Scripts déplacés en bas + ajout de defer -->
+<!-- jQuery (doit être le premier) -->
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"
+        integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo="
+        crossorigin="anonymous" defer></script>
+
+<!-- Bootstrap JS (assure-toi d'utiliser la version compatible avec le plugin: si tu veux garder .modal('toggle'), utilise Bootstrap 4) -->
 <script src="./assets/bootstrap/bootstrap.bundle.js" defer></script>
-<script src="https://code.jquery.com/jquery-3.4.1.min.js" defer></script>
-<script src="./assets/maugallery.js" defer></script>
-<script src="./assets/scripts.js" defer></script>
+
+<!-- Plugin (ton maugallery corrigé) -->
+<script src="./assets/maugallery.min.js" defer></script>
+
+<!-- Initialisation : exécutée après DOMContentLoaded et après les scripts ci-dessus -->
+<script defer>
+  document.addEventListener("DOMContentLoaded", function() {
+    // attention : adapte options si besoin
+    $('.gallery').mauGallery({
+      columns: 3,
+      lightBox: true,
+      showTags: true,
+      tagsPosition: 'top' 
+    });
+  });
+</script>
+
 </body>
 </html>

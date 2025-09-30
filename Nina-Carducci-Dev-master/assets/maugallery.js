@@ -2,8 +2,10 @@
   $.fn.mauGallery = function(options) {
     var options = $.extend($.fn.mauGallery.defaults, options);
     var tagsCollection = [];
+
     return this.each(function() {
       $.fn.mauGallery.methods.createRowWrapper($(this));
+
       if (options.lightBox) {
         $.fn.mauGallery.methods.createLightBox(
           $(this),
@@ -11,14 +13,18 @@
           options.navigation
         );
       }
+
       $.fn.mauGallery.listeners(options);
 
+      // Parcours de chaque image
       $(this)
         .children(".gallery-item")
-        .each(function(index) {
+        .each(function() {
           $.fn.mauGallery.methods.responsiveImageItem($(this));
           $.fn.mauGallery.methods.moveItemInRowWrapper($(this));
           $.fn.mauGallery.methods.wrapItemInColumn($(this), options.columns);
+
+          // Collecte des tags
           var theTag = $(this).data("gallery-tag");
           if (
             options.showTags &&
@@ -29,6 +35,7 @@
           }
         });
 
+      // Affichage des spans (tags)
       if (options.showTags) {
         $.fn.mauGallery.methods.showItemTags(
           $(this),
@@ -40,39 +47,46 @@
       $(this).fadeIn(500);
     });
   };
+
+  // Valeurs par défaut
   $.fn.mauGallery.defaults = {
     columns: 3,
     lightBox: true,
     lightboxId: null,
     showTags: true,
-    tagsPosition: "bottom",
+    tagsPosition: "top", // 👈 tags avant la galerie
     navigation: true
   };
+
+  // ---------- Listeners ----------
   $.fn.mauGallery.listeners = function(options) {
-    $(".gallery-item").on("click", function() {
+    // Clic sur une image
+    $(document).on("click", ".gallery-item", function() {
       if (options.lightBox && $(this).prop("tagName") === "IMG") {
         $.fn.mauGallery.methods.openLightBox($(this), options.lightboxId);
-      } else {
-        return;
       }
     });
 
-    $(".gallery").on("click", ".nav-link", $.fn.mauGallery.methods.filterByTag);
-    $(".gallery").on("click", ".mg-prev", () =>
-      $.fn.mauGallery.methods.prevImage(options.lightboxId)
-    );
-    $(".gallery").on("click", ".mg-next", () =>
-      $.fn.mauGallery.methods.nextImage(options.lightboxId)
-    );
+    // Clic sur un tag
+    $(document).on("click", ".gallery .nav-link", function() {
+      $.fn.mauGallery.methods.filterByTag.call(this);
+    });
+
+    // Navigation prev / next
+    $(document).on("click", ".mg-prev", function(e) {
+      e.preventDefault();
+      $.fn.mauGallery.methods.prevImage();
+    });
+    $(document).on("click", ".mg-next", function(e) {
+      e.preventDefault();
+      $.fn.mauGallery.methods.nextImage();
+    });
   };
+
+  // ---------- Méthodes ----------
   $.fn.mauGallery.methods = {
     createRowWrapper(element) {
-      if (
-        !element
-          .children()
-          .first()
-          .hasClass("row")
-      ) {
+      if (!element.children().first().hasClass("row")) {
         element.append('<div class="gallery-items-row row"></div>');
       }
     },
@@ -83,26 +97,12 @@
         );
       } else if (columns.constructor === Object) {
         var columnClasses = "";
-        if (columns.xs) {
-          columnClasses += ` col-${Math.ceil(12 / columns.xs)}`;
-        }
-        if (columns.sm) {
-          columnClasses += ` col-sm-${Math.ceil(12 / columns.sm)}`;
-        }
-        if (columns.md) {
-          columnClasses += ` col-md-${Math.ceil(12 / columns.md)}`;
-        }
-        if (columns.lg) {
-          columnClasses += ` col-lg-${Math.ceil(12 / columns.lg)}`;
-        }
-        if (columns.xl) {
-          columnClasses += ` col-xl-${Math.ceil(12 / columns.xl)}`;
-        }
+        if (columns.xs) columnClasses += ` col-${Math.ceil(12 / columns.xs)}`;
+        if (columns.sm) columnClasses += ` col-sm-${Math.ceil(12 / columns.sm)}`;
+        if (columns.md) columnClasses += ` col-md-${Math.ceil(12 / columns.md)}`;
+        if (columns.lg) columnClasses += ` col-lg-${Math.ceil(12 / columns.lg)}`;
+        if (columns.xl) columnClasses += ` col-xl-${Math.ceil(12 / columns.xl)}`;
         element.wrap(`<div class='item-column mb-4${columnClasses}'></div>`);
-      } else {
-        console.error(
-          `Columns should be defined as numbers or objects. ${typeof columns} is not supported.`
-        );
       }
     },
     moveItemInRowWrapper(element) {
@@ -114,148 +114,109 @@
       }
     },
     openLightBox(element, lightboxId) {
-      $(`#${lightboxId}`)
+      $(`#${lightboxId ? lightboxId : "galleryLightbox"}`)
         .find(".lightboxImage")
         .attr("src", element.attr("src"));
-      $(`#${lightboxId}`).modal("toggle");
+      $(`#${lightboxId ? lightboxId : "galleryLightbox"}`).modal("toggle");
     },
     prevImage() {
-      let activeImage = null;
-      $("img.gallery-item").each(function() {
-        if ($(this).attr("src") === $(".lightboxImage").attr("src")) {
-          activeImage = $(this);
-        }
-      });
-      let activeTag = $(".tags-bar span.active-tag").data("images-toggle");
-      let imagesCollection = [];
-      if (activeTag === "all") {
-        $(".item-column").each(function() {
-          if ($(this).children("img").length) {
-            imagesCollection.push($(this).children("img"));
-          }
-        });
-      } else {
-        $(".item-column").each(function() {
-          if (
-            $(this)
-              .children("img")
-              .data("gallery-tag") === activeTag
-          ) {
-            imagesCollection.push($(this).children("img"));
-          }
-        });
-      }
-      let index = 0,
-        next = null;
+      let activeImage = $("img.gallery-item").filter(function() {
+        return $(this).attr("src") === $(".lightboxImage").attr("src");
+      }).first();
 
-      $(imagesCollection).each(function(i) {
-        if ($(activeImage).attr("src") === $(this).attr("src")) {
-          index = i ;
+      let activeTag = $(".tags-bar span.nav-link.active").data("images-toggle") || "all";
+
+      let imagesCollection = [];
+      $(".item-column").each(function() {
+        let img = $(this).children("img");
+        if (img.length && (activeTag === "all" || img.data("gallery-tag") === activeTag)) {
+          imagesCollection.push(img);
         }
       });
-      next =
-        imagesCollection[index] ||
-        imagesCollection[imagesCollection.length - 1];
-      $(".lightboxImage").attr("src", $(next).attr("src"));
+
+      if (!activeImage.length || imagesCollection.length === 0) return;
+
+      let index = imagesCollection.findIndex(img => img.attr("src") === activeImage.attr("src"));
+      let prevIndex = index > 0 ? index - 1 : imagesCollection.length - 1;
+      $(".lightboxImage").attr("src", imagesCollection[prevIndex].attr("src"));
     },
     nextImage() {
-      let activeImage = null;
-      $("img.gallery-item").each(function() {
-        if ($(this).attr("src") === $(".lightboxImage").attr("src")) {
-          activeImage = $(this);
-        }
-      });
-      let activeTag = $(".tags-bar span.active-tag").data("images-toggle");
-      let imagesCollection = [];
-      if (activeTag === "all") {
-        $(".item-column").each(function() {
-          if ($(this).children("img").length) {
-            imagesCollection.push($(this).children("img"));
-          }
-        });
-      } else {
-        $(".item-column").each(function() {
-          if (
-            $(this)
-              .children("img")
-              .data("gallery-tag") === activeTag
-          ) {
-            imagesCollection.push($(this).children("img"));
-          }
-        });
-      }
-      let index = 0,
-        next = null;
+      let activeImage = $("img.gallery-item").filter(function() {
+        return $(this).attr("src") === $(".lightboxImage").attr("src");
+      }).first();
 
-      $(imagesCollection).each(function(i) {
-        if ($(activeImage).attr("src") === $(this).attr("src")) {
-          index = i;
+      let activeTag = $(".tags-bar span.nav-link.active").data("images-toggle") || "all";
+
+      let imagesCollection = [];
+      $(".item-column").each(function() {
+        let img = $(this).children("img");
+        if (img.length && (activeTag === "all" || img.data("gallery-tag") === activeTag)) {
+          imagesCollection.push(img);
         }
       });
-      next = imagesCollection[index] || imagesCollection[0];
-      $(".lightboxImage").attr("src", $(next).attr("src"));
+
+      if (!activeImage.length || imagesCollection.length === 0) return;
+
+      let index = imagesCollection.findIndex(img => img.attr("src") === activeImage.attr("src"));
+      let nextIndex = index < imagesCollection.length - 1 ? index + 1 : 0;
+      $(".lightboxImage").attr("src", imagesCollection[nextIndex].attr("src"));
     },
     createLightBox(gallery, lightboxId, navigation) {
       gallery.append(`<div class="modal fade" id="${
         lightboxId ? lightboxId : "galleryLightbox"
       }" tabindex="-1" role="dialog" aria-hidden="true">
-                <div class="modal-dialog" role="document">
-                    <div class="modal-content">
-                        <div class="modal-body">
-                            ${
-                              navigation
-                                ? '<div class="mg-prev" style="cursor:pointer;position:absolute;top:50%;left:-15px;background:white;"><</div>'
-                                : '<span style="display:none;" />'
-                            }
-                            <img class="lightboxImage img-fluid" alt="Contenu de l'image affichée dans la modale au clique"/>
-                            ${
-                              navigation
-                                ? '<div class="mg-next" style="cursor:pointer;position:absolute;top:50%;right:-15px;background:white;}">></div>'
-                                : '<span style="display:none;" />'
-                            }
-                        </div>
-                    </div>
-                </div>
-            </div>`);
+        <div class="modal-dialog" role="document">
+          <div class="modal-content">
+            <div class="modal-body">
+              ${
+                navigation
+                  ? '<div class="mg-prev" style="cursor:pointer;position:absolute;top:50%;left:-15px;background:white;z-index:10;"><</div>'
+                  : '<span style="display:none;" />'
+              }
+              <img class="lightboxImage img-fluid" alt="Image affichée dans la modale"/>
+              ${
+                navigation
+                  ? '<div class="mg-next" style="cursor:pointer;position:absolute;top:50%;right:-15px;background:white;z-index:10;">></div>'
+                  : '<span style="display:none;" />'
+              }
+            </div>
+          </div>
+        </div>
+      </div>`);
     },
-    showItemTags(gallery, position, tags) {
+    showItemTags($gallery, position, tags) {
       var tagItems =
-        '<li class="nav-item"><span class="nav-link active active-tag"  data-images-toggle="all">Tous</span></li>';
+        '<li class="nav-item"><span class="nav-link active" data-images-toggle="all">Tous</span></li>';
       $.each(tags, function(index, value) {
-        tagItems += `<li class="nav-item active">
-                <span class="nav-link"  data-images-toggle="${value}">${value}</span></li>`;
+        tagItems += `<li class="nav-item">
+          <span class="nav-link" data-images-toggle="${value}">${value}</span>
+        </li>`;
       });
       var tagsRow = `<ul class="my-4 tags-bar nav nav-pills">${tagItems}</ul>`;
 
       if (position === "bottom") {
-        gallery.append(tagsRow);
+        $gallery.append(tagsRow);
       } else if (position === "top") {
-        gallery.prepend(tagsRow);
-      } else {
-        console.error(`Unknown tags position: ${position}`);
+        $gallery.prepend(tagsRow);
       }
     },
-    filterByTag() {
-      if ($(this).hasClass("active-tag")) {
-        return;
-      }
-      $(".active-tag").removeClass("active active-tag");
-      $(this).addClass("active-tag");
+    filterByTag: function() {
+      var $self = $(this);
+      if ($self.hasClass("active")) return;
 
-      var tag = $(this).data("images-toggle");
+      // enlever active de tous les spans
+      $(".tags-bar .nav-link.active").removeClass("active");
+      $self.addClass("active");
+
+      var tag = $self.data("images-toggle");
 
       $(".gallery-item").each(function() {
-        $(this)
-          .parents(".item-column")
-          .hide();
-        if (tag === "all") {
-          $(this)
-            .parents(".item-column")
-            .show(300);
-        } else if ($(this).data("gallery-tag") === tag) {
-          $(this)
-            .parents(".item-column")
-            .show(300);
+        var $img = $(this);
+        var $column = $img.parents(".item-column");
+
+        $column.hide();
+        if (tag === "all" || $img.data("gallery-tag") === tag) {
+          $column.show(300);
         }
       });
     }
